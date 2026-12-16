@@ -6,7 +6,7 @@
 
 ### Added
 - Код бота, API, Mini App и админ-панели — без истории разработки.
-- README, LICENSE (MIT), SECURITY.md.
+- README, LICENSE (AGPL-3.0), SECURITY.md.
 - `.dockerignore`: `.env`, `.git` и `node_modules` не попадают в Docker-образ.
 
 ### Changed

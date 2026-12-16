@@ -132,7 +132,7 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"                    
 
 Версия 0.9.0 сделана до интенсива Mohirdev «AI-era junior». Дальше проект развивается по шести фазам интенсива:
 брейншторм, исследование, план, сборка, запуск, разбор. Работа идёт в репозитории
-[mohirdev-intensive/finance-ai-bot-mohirdev](https://github.com/mohirdev-intensive/finance-ai-bot-mohirdev),
+[zmustafo/finance-ai-bot-mohirdev](https://github.com/zmustafo/finance-ai-bot-mohirdev),
 там же PRD, решения и журнал работы с ИИ. Идеи развития — в [IDEAS.md](IDEAS.md).
 
 ## Лицензия

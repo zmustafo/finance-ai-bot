@@ -1,32 +1,42 @@
 # 🚀 Деплой на Railway — пошаговая инструкция
 
-## Шаг 1: Сборка Mini App
+## Шаг 1: База данных
 
-```bash
-cd mini_app
-npm run build
-```
+В проекте Railway добавь PostgreSQL. Строку подключения возьми из его переменных и замени начало
+`postgresql://` на `postgresql+asyncpg://`: бот работает через асинхронный драйвер и берёт адрес как есть.
+Таблицы бот создаёт сам при первом запуске.
 
-Папка `mini_app/dist/` будет отдаваться как статика через FastAPI.
+## Шаг 2: Переменные окружения
 
-## Шаг 2: Переменные окружения в Railway
+Railway → твой проект → сервис бота → Variables. Полный список с пояснениями — в `.env.example`,
+источник правды — `config/settings.py`.
 
-Зайди в Railway → твой проект → Variables → добавь все:
+Обязательные:
 
 ```
 BOT_TOKEN=токен_от_BotFather
+OWNER_TELEGRAM_ID=твой_telegram_id
+ANTHROPIC_API_KEY=ключ_Anthropic_API
 DATABASE_URL=postgresql+asyncpg://user:password@host:5432/dbname
-ANTHROPIC_API_KEY=sk-ant-api03-...
-OPENAI_API_KEY=sk-...               # для Whisper (голос)
-WEBHOOK_URL=https://ТВО-ПРИЛОЖЕНИЕ.railway.app
+WEBHOOK_URL=https://ТВОЁ-ПРИЛОЖЕНИЕ.railway.app
 WEBHOOK_SECRET=сгенерируй_случайную_строку
-DEBUG=false
-MINI_APP_URL=https://ТВО-ПРИЛОЖЕНИЕ.railway.app
 DB_ENCRYPTION_KEY=сгенерируй_ключ
-ADMIN_PASSWORD=твой_пароль
-ADMIN_JWT_SECRET=случайная_строка
-ADMIN_SLUG=случайный_slug
+MINI_APP_URL=https://ТВОЁ-ПРИЛОЖЕНИЕ.railway.app
+DEBUG=false
 ```
+
+По желанию:
+
+```
+YANDEX_STT_API_KEY=ключ_Yandex_SpeechKit   # голосовой ввод; пусто — голос выключен
+ADMIN_USERNAME=свой_логин                   # админ-панель; без ADMIN_PASSWORD она выключена
+ADMIN_PASSWORD=длинный_пароль
+ADMIN_JWT_SECRET=случайная_строка
+ADMIN_SLUG=случайный_slug                    # адрес панели: /admin-<ADMIN_SLUG>
+ADMIN_ALLOWED_IPS=                           # белый список IP через запятую
+```
+
+`PORT` Railway задаёт сам, `APP_PORT` не нужен.
 
 ### Генерация ключей (запусти локально):
 ```bash
@@ -40,36 +50,31 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 python -c "import secrets; print(secrets.token_urlsafe(12))"
 ```
 
-## Шаг 3: Настройка статики Mini App
+`DB_ENCRYPTION_KEY` сохрани и вне Railway: без него старые сообщения в базе не прочитать.
 
-В `api/main.py` уже есть mount для статики.
-После `npm run build` Railway сам подхватит `mini_app/dist/`.
+## Шаг 3: Сборка и деплой
 
-## Шаг 4: Webhook вместо Polling
+Railway → New Project → Deploy from GitHub repo → свой репозиторий. Дальше Railway деплоит каждый push в `main`.
+Без GitHub — из корня проекта через Railway CLI:
 
-При WEBHOOK_URL != "" бот автоматически переключается в webhook режим.
-URL для webhook: `https://ТВО-ПРИЛОЖЕНИЕ.railway.app/webhook`
-
-## Шаг 5: Деплой
-
-```bash
-# В корне проекта:
-git add .
-git commit -m "production ready: voice input, currency, leaderboard"
-git push railway main
-```
-
-Или через Railway CLI:
 ```bash
 railway up
 ```
 
+Сборку задаёт `railway.toml`: зависимости Python, затем `npm ci && npm run build` в `mini_app/`.
+Готовый `mini_app/dist/` FastAPI отдаёт как статику, отдельно собирать Mini App не нужно.
+
+## Шаг 4: Вебхук
+
+Если `WEBHOOK_URL` задан, бот при старте сам ставит вебхук на `WEBHOOK_URL/webhook/WEBHOOK_SECRET`,
+вручную ничего настраивать не нужно. Без `WEBHOOK_URL` бот работает в режиме polling — так удобно локально.
+
 ## ✅ Чеклист перед деплоем
 
-- [ ] OPENAI_API_KEY добавлен (для голоса)
-- [ ] WEBHOOK_URL задан
-- [ ] DEBUG=false
-- [ ] DB_ENCRYPTION_KEY задан
-- [ ] ADMIN_PASSWORD задан
-- [ ] Mini App собран: `npm run build`
-- [ ] MINI_APP_URL указывает на Railway URL
+- [ ] PostgreSQL добавлен, `DATABASE_URL` начинается с `postgresql+asyncpg://`
+- [ ] Заданы обязательные переменные из шага 2
+- [ ] `DEBUG=false`
+- [ ] `DB_ENCRYPTION_KEY` сохранён вне Railway
+- [ ] Для голоса задан `YANDEX_STT_API_KEY`
+- [ ] Для админ-панели заданы `ADMIN_PASSWORD`, `ADMIN_JWT_SECRET`, `ADMIN_SLUG` и свой `ADMIN_USERNAME`
+- [ ] `MINI_APP_URL` указывает на адрес приложения в Railway
